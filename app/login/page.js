@@ -1,0 +1,69 @@
+"use client";
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Navbar from "@/components/Navbar";
+import { useApp } from "@/app/providers";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { login, user } = useApp();
+  const [form, setForm] = useState({ phone: "", password: "" });
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (user) router.replace(user.role === "driver" ? "/driver" : "/farmer");
+  }, [user, router]);
+
+  function submit(e) {
+    e.preventDefault();
+    setErr("");
+    try {
+      const u = login(form);
+      router.push(u.role === "driver" ? "/driver" : "/farmer");
+    } catch (e) {
+      setErr(e.message);
+    }
+  }
+
+  return (
+    <>
+      <Navbar />
+      <div className="mx-auto max-w-md px-4 py-10 fade-in">
+        <div className="card p-7">
+          <h1 className="text-2xl font-bold text-green-900 text-center">লগইন করুন</h1>
+          <p className="text-center text-sm text-green-700/70 mt-1 mb-6">
+            আবার স্বাগতম 🌿
+          </p>
+
+          <form onSubmit={submit} className="space-y-4">
+            <div>
+              <label className="label">মোবাইল নম্বর</label>
+              <input className="input" placeholder="01XXXXXXXXX" inputMode="numeric"
+                value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+            </div>
+            <div>
+              <label className="label">পাসওয়ার্ড</label>
+              <input className="input" type="password" placeholder="••••••"
+                value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            </div>
+
+            {err && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
+
+            <button type="submit" className="btn-primary w-full">লগইন</button>
+          </form>
+
+          <div className="mt-5 rounded-xl bg-green-50 p-3 text-xs text-green-700/80">
+            <p className="font-semibold mb-1">ডেমো চালক অ্যাকাউন্ট:</p>
+            <p>মোবাইল: 01710000001 · পাসওয়ার্ড: 1234</p>
+          </div>
+
+          <p className="text-center text-sm text-green-700/70 mt-5">
+            অ্যাকাউন্ট নেই?{" "}
+            <Link href="/signup" className="font-semibold text-green-600 hover:underline">তৈরি করুন</Link>
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}
