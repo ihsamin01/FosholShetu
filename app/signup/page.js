@@ -3,7 +3,7 @@ import { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import { LOCATIONS, VILLAGES } from "@/lib/data";
+import { LOCATIONS, VILLAGES, VEHICLES } from "@/lib/data";
 import { useApp } from "@/app/providers";
 
 function SignupForm() {
@@ -12,7 +12,10 @@ function SignupForm() {
   const { signup, user } = useApp();
 
   const [role, setRole] = useState("farmer");
-  const [form, setForm] = useState({ name: "", phone: "", password: "", locationId: "" });
+  const [form, setForm] = useState({
+    name: "", phone: "", password: "", locationId: "",
+    nid: "", birthDate: "", vehicleType: "truck", plate: "",
+  });
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -29,12 +32,20 @@ function SignupForm() {
   function submit(e) {
     e.preventDefault();
     setErr("");
-    if (!form.name || !form.phone || !form.password || !form.locationId) {
+    if (!form.name || !form.phone || !form.password || !form.locationId || !form.nid || !form.birthDate) {
       setErr("সব তথ্য পূরণ করুন");
       return;
     }
     if (!/^01\d{9}$/.test(form.phone)) {
       setErr("সঠিক মোবাইল নম্বর দিন (১১ ডিজিট, 01 দিয়ে শুরু)");
+      return;
+    }
+    if (!/^\d{10,17}$/.test(form.nid)) {
+      setErr("সঠিক NID নম্বর দিন (১০-১৭ ডিজিট)");
+      return;
+    }
+    if (role === "driver" && (!form.vehicleType || !form.plate.trim())) {
+      setErr("গাড়ির ধরন ও নম্বর দিন");
       return;
     }
     try {
@@ -87,6 +98,17 @@ function SignupForm() {
               value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
           </div>
           <div>
+            <label className="label">জাতীয় পরিচয়পত্র (NID) নম্বর</label>
+            <input className="input" placeholder="যেমন: 1990123456789" inputMode="numeric"
+              value={form.nid} onChange={(e) => setForm({ ...form, nid: e.target.value })} />
+            <p className="text-xs text-green-600/60 mt-1">একটি NID দিয়ে একটিই অ্যাকাউন্ট করা যাবে</p>
+          </div>
+          <div>
+            <label className="label">জন্মতারিখ</label>
+            <input className="input" type="date"
+              value={form.birthDate} onChange={(e) => setForm({ ...form, birthDate: e.target.value })} />
+          </div>
+          <div>
             <label className="label">{role === "farmer" ? "আপনার গ্রাম" : "আপনার অবস্থান"}</label>
             <select className="input" value={form.locationId}
               onChange={(e) => setForm({ ...form, locationId: e.target.value })}>
@@ -96,6 +118,32 @@ function SignupForm() {
               ))}
             </select>
           </div>
+
+          {role === "driver" && (
+            <>
+              <div>
+                <label className="label">গাড়ির ধরন</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {VEHICLES.map((v) => (
+                    <button type="button" key={v.id}
+                      onClick={() => setForm({ ...form, vehicleType: v.id })}
+                      className={`rounded-xl py-2.5 border text-center transition ${
+                        form.vehicleType === v.id ? "border-amber-500 bg-amber-50" : "border-green-100 bg-white"
+                      }`}>
+                      <div className="text-xl">{v.emoji}</div>
+                      <div className="text-[10px] font-semibold text-green-800 mt-0.5">{v.name}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="label">গাড়ির নম্বর</label>
+                <input className="input" placeholder="যেমন: যশোর-ট-১১-১২৩৪"
+                  value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value })} />
+              </div>
+            </>
+          )}
+
           <div>
             <label className="label">পাসওয়ার্ড</label>
             <input className="input" type="password" placeholder="••••••"

@@ -46,6 +46,9 @@ export default function LoginPage() {
               <label className="label">পাসওয়ার্ড</label>
               <input className="input" type="password" placeholder="••••••"
                 value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+              <div className="text-right mt-1.5">
+                <Link href="/forgot" className="text-sm text-green-600 hover:underline">পাসওয়ার্ড ভুলে গেছেন?</Link>
+              </div>
             </div>
 
             {err && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
