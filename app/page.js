@@ -1,8 +1,34 @@
 "use client";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Logo from "@/components/Logo";
 import { useApp } from "./providers";
+
+const TAGLINES = [
+  "☔ বৃষ্টি নামলেই ভাড়া বাড়ে — বাস্তব সময়ের সার্জ প্রাইসিং",
+  "📅 সামনের ৭ দিনের ভাড়া দেখে সবচেয়ে সস্তা দিনে পাঠান",
+  "👥 একই পথের কৃষকরা মিলে — খরচ ভাগ, ভাড়া কম",
+  "🔄 শহর থেকে খালি ফেরা গাড়ি — ছাড়ে পণ্য আনুন",
+  "🏷️ QR স্ক্যানে ফসলের পুরো যাত্রা — ক্রেতার বিশ্বাস",
+];
+
+function RotatingTagline() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setI((x) => (x + 1) % TAGLINES.length), 2800);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div className="mt-6 flex justify-center" aria-live="polite">
+      <div className="rounded-full bg-green-100 px-5 py-2.5 min-h-[2.75rem] flex items-center">
+        <span key={i} className="fade-in text-sm sm:text-base font-semibold text-green-800 text-center">
+          {TAGLINES[i]}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const { user } = useApp();
@@ -20,11 +46,10 @@ export default function Home() {
           ফসল পরিবহনের <span className="text-green-600">ন্যায্য</span> ও
           <br className="hidden sm:block" /> গতিশীল দাম — এখন হাতের মুঠোয়
         </h1>
-        <p className="mt-5 text-lg text-green-800/80 max-w-2xl mx-auto">
-          কৃষক নিজের গ্রাম থেকে দেখবে কোন শহরে পণ্য নিতে ট্রাক ভাড়া কত —
-          আবহাওয়া, চাহিদা ও মৌসুম অনুযায়ী দাম বদলায়, ঠিক Uber-এর মতো।
-          কাছের চালককে অনুরোধ, সরাসরি যোগাযোগ, আর প্রতিটি চালানের বিশ্বাস-রেকর্ড।
+        <p className="mt-5 text-lg text-green-800/80 max-w-xl mx-auto">
+          গ্রাম থেকে শহর — ফসল পরিবহনের ভাড়া বদলায় বাস্তব সময়ে, ঠিক Uber-এর মতো।
         </p>
+        <RotatingTagline />
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {user ? (
