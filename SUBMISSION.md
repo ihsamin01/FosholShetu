@@ -9,7 +9,7 @@ TechArenaX Vibe Coding Challenge S01 · submit between **9–12 Dec 2026** via t
 | 1 | Team name + Team ID | _(from registration)_ |
 | 2 | Team leader's email | _(registered email)_ |
 | 3 | Project title + short description | **FosholShetu** — dynamic-pricing agri-transport + farm-to-consumer trust layer |
-| 4 | Live web app URL | _(Vercel — see Deploy below)_ |
+| 4 | Live web app URL | **https://foshol-shetu.vercel.app** |
 | 5 | GitHub repo URL | https://github.com/ihsamin01/FosholShetu |
 | 6 | Final commit URL | _(the commit you submit — copy from GitHub)_ |
 | 7 | Demo video URL | _(record using the script below)_ |

@@ -4,6 +4,8 @@
 
 A dynamic-pricing agri-transport platform for Bangladeshi farmers — an "Uber for agricultural transport" — plus a trust layer that turns every delivery into a verifiable farm-to-consumer record.
 
+> 🔗 **Live app:** https://foshol-shetu.vercel.app
+>
 > Built for **TechArenaX Vibe Coding Challenge — Season 01**
 > Theme 03: **Power Everyday Business** → Agriculture & Local Supply Chains
 
