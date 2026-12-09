@@ -21,8 +21,8 @@ function RotatingTagline() {
   }, []);
   return (
     <div className="mt-6 flex justify-center" aria-live="polite">
-      <div className="rounded-full bg-green-100 px-5 py-2.5 min-h-[2.75rem] flex items-center">
-        <span key={i} className="fade-in text-sm sm:text-base font-semibold text-green-800 text-center">
+      <div className="rounded-full bg-green-100 px-5 py-2.5 min-h-[2.75rem] flex items-center justify-center overflow-hidden">
+        <span key={i} className="slide-in text-sm sm:text-base font-semibold text-green-800 text-center">
           {TAGLINES[i]}
         </span>
       </div>
