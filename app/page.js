@@ -36,7 +36,7 @@ export default function Home() {
               <Link href="/signup?role=farmer" className="btn-primary text-base">
                 👨‍🌾 কৃষক হিসেবে শুরু করুন
               </Link>
-              <Link href="/signup?role=driver" className="btn-secondary text-base">
+              <Link href="/signup?role=driver" className="btn-primary text-base">
                 🚚 চালক হিসেবে যোগ দিন
               </Link>
             </>
