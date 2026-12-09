@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# 🌾 ফসলসেতু — FosholShetu
 
-## Getting Started
+**খেত থেকে ভোক্তা, এক সেতুতে** · *Farm to Consumer, One Bridge*
 
-First, run the development server:
+A dynamic-pricing agri-transport platform for Bangladeshi farmers — an "Uber for agricultural transport" — plus a trust layer that turns every delivery into a verifiable farm-to-consumer record.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> Built for **TechArenaX Vibe Coding Challenge — Season 01**
+> Theme 03: **Power Everyday Business** → Agriculture & Local Supply Chains
+
+---
+
+## 🎯 The Problem
+
+Bangladeshi farmers lose a large share of their crop's value because:
+- They don't know **where** to sell for the best profit (local market vs city).
+- Transport cost is **opaque and unpredictable**; middlemen control logistics and pricing.
+- Consumers can't verify a product's **origin or fairness** — no trust record exists.
+
+## 💡 The Solution
+
+**FosholShetu** lets a farmer pick their harvest, instantly see a **live, dynamic truck fare** to nearby cities, book a vehicle from the nearest available driver, and automatically generate a **QR trust-record** of the journey that any buyer can scan.
+
+---
+
+## ✨ Features
+
+### 🚚 Dynamic Transport Marketplace (core)
+- **Live dynamic pricing** — fare surges on **weather, demand÷supply, season, and weekday/haat-day** (Uber-style surge, 100% real logic)
+- **Multi-city fares** — compare village → nearby cities side by side
+- **Fare transparency** — full breakdown (base + distance + weight × every factor)
+- **📅 7-day forecast** — find the cheapest day to travel
+- **Driver matching** — nearest available driver by location & vehicle type
+- **Advance booking** — book ahead, pay the fare of the travel day
+- **In-app chat + direct call**, two-way **ratings**
+
+### 🔄 Smart Logistics
+- **Backhaul offers** — empty returning trucks carry goods back at a discount
+- **Pooled booking** — farmers on the same route share one truck and split the cost
+
+### 🏷️ Trust Layer (farm-to-consumer)
+- Every completed trip generates a **QR code**
+- Buyers scan → verified **origin, journey timeline, and an auto-generated farm story**
+- Trace data is **encoded in the QR URL** — works cross-device, no login needed
+
+---
+
+## ⚡ The Pricing Engine
+
+```
+Fare = ( BaseFare + perKm·distance + weightSurcharge )
+       × WeatherFactor × SeasonFactor × DayFactor × DemandFactor
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Factor | Driven by | Range |
+|--------|-----------|-------|
+| Weather | OpenWeather API (rain = bad roads) | 1.0 – 1.4× |
+| Season | Harvest-peak demand | 1.0 – 1.25× |
+| Day | Market (haat) day / weekend | 0.9 – 1.15× |
+| Demand (surge) | active requests ÷ available drivers | 1.0 – 2.0× |
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+See [`lib/pricing.js`](lib/pricing.js).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🛠️ Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
+- **Next.js 16** (App Router) + **React 19**
+- **Tailwind CSS v4**
+- **Hind Siliguri** (Bangla web font)
+- **qrcode** for trust-record generation
+- **OpenWeather API** (optional, with deterministic fallback)
+- Client-side **localStorage** data layer (swappable for Supabase)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🚀 Run Locally
 
-## Deploy on Vercel
+```bash
+npm install
+npm run dev     # http://localhost:3000
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Production build:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build && npm start
+```
+
+### Optional: live weather
+Create `.env.local`:
+```
+NEXT_PUBLIC_OPENWEATHER_KEY=your_openweather_api_key
+```
+Without a key, the app uses a realistic deterministic weather simulation (still fully functional).
+
+### Demo accounts
+Six demo drivers are pre-seeded. Example driver login:
+```
+Phone: 01710000001   Password: 1234
+```
+Sign up fresh as a farmer to try the full flow.
+
+---
+
+## ✅ What's Functional vs Planned
+
+**Fully functional:** dynamic pricing engine, driver matching, booking, 7-day forecast, ratings, pooled booking, backhaul offers, QR trust-record, in-app chat.
+
+**Seeded for demo:** the driver network (no real drivers yet — one device can play both roles).
+
+**Planned:** real-time push notifications, in-app VoIP calls, Supabase/live backend, full-scale pooling & backhaul matching.
+
+---
+
+## 🤖 AI Tools Used
+
+- **Claude (Anthropic)** — product design, architecture, and code generation (vibe coding).
+
+---
+
+## 📄 License
+
+Built for TechArenaX Vibe Coding Challenge S01. © 2026 FosholShetu.

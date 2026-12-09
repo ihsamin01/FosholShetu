@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Guard from "@/components/Guard";
 import { useApp } from "@/app/providers";
-import { db } from "@/lib/store";
+import { db, uid } from "@/lib/store";
 import { CITIES, VEHICLES, getCrop, getLocation, getVehicle } from "@/lib/data";
 import { computeFare, getWeather, simWeather } from "@/lib/pricing";
 
@@ -72,9 +72,8 @@ function BatchDetail({ id }) {
     return { days, cheapest };
   }
 
-  function requestTransport(city) {
-    const f = fareFor(city.id);
-    db.add("trips", {
+  function baseTrip(city, f) {
+    return {
       batchId: batch.id,
       farmerId: user.id,
       cropId: batch.cropId,
@@ -82,15 +81,58 @@ function BatchDetail({ id }) {
       destId: city.id,
       vehicleId,
       qtyKg: batch.qtyKg,
-      fare: f.fare,
       multiplier: f.multiplier,
       distanceKm: f.distanceKm,
+      routeCost: f.breakdown.baseFare + f.breakdown.distanceCost,
+      weightCost: f.breakdown.weightSurcharge,
       scheduledDate: date,
       status: "requested",
       driverId: null,
-    });
+    };
+  }
+
+  function requestTransport(city) {
+    const f = fareFor(city.id);
+    db.add("trips", { ...baseTrip(city, f), fare: f.fare, poolId: null });
     setToast(`${city.name}-এর জন্য অনুরোধ পাঠানো হয়েছে! কাছের চালকদের জানানো হলো।`);
     setTimeout(() => router.push("/farmer"), 1400);
+  }
+
+  // Other open requests on the same route+date that can be pooled with.
+  function poolable(cityId) {
+    return db.find(
+      "trips",
+      (t) =>
+        t.status === "requested" &&
+        t.originId === batch.originId &&
+        t.destId === cityId &&
+        t.vehicleId === vehicleId &&
+        t.scheduledDate === date &&
+        t.farmerId !== user.id
+    );
+  }
+
+  function joinPool(city) {
+    const f = fareFor(city.id);
+    const others = poolable(city.id);
+    const poolId = others.find((t) => t.poolId)?.poolId || uid();
+    const members = others.length + 1;
+    const routeCost = f.breakdown.baseFare + f.breakdown.distanceCost;
+
+    // my trip
+    db.add("trips", {
+      ...baseTrip(city, f),
+      fare: Math.round(((routeCost / members + f.breakdown.weightSurcharge) * f.multiplier) / 10) * 10,
+      poolId,
+    });
+    // rebalance existing members
+    others.forEach((t) => {
+      const fare = Math.round(((routeCost / members + (t.weightCost || 0)) * (t.multiplier || 1)) / 10) * 10;
+      db.update("trips", t.id, { poolId, fare });
+    });
+
+    setToast(`${members} জন কৃষক মিলে শেয়ার বুকিং! খরচ ভাগ হয়ে গেছে।`);
+    setTimeout(() => router.push("/farmer"), 1600);
   }
 
   const dayName = (dt) => ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"][dt.getDay()];
@@ -181,6 +223,33 @@ function BatchDetail({ id }) {
                 <button onClick={() => requestTransport(city)}
                   className="btn-primary !py-2 !px-3 flex-1">অনুরোধ</button>
               </div>
+
+              {/* Pooled booking */}
+              {(() => {
+                const mates = poolable(city.id);
+                if (mates.length === 0) return null;
+                const members = mates.length + 1;
+                const routeCost = f.breakdown.baseFare + f.breakdown.distanceCost;
+                const pooled = Math.round(((routeCost / members + f.breakdown.weightSurcharge) * f.multiplier) / 10) * 10;
+                const saved = f.fare - pooled;
+                return (
+                  <div className="mt-3 rounded-xl bg-green-50 border border-green-200 p-3 fade-in">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="text-sm">
+                        <span className="font-semibold text-green-900">👥 {mates.length} জন কৃষক একই পথে</span>
+                        <div className="text-green-700/70 text-xs">শেয়ার করলে খরচ ভাগ হবে</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold text-green-800">৳{pooled.toLocaleString("bn-BD")}</div>
+                        <div className="text-[11px] text-green-600">৳{saved.toLocaleString("bn-BD")} সাশ্রয়</div>
+                      </div>
+                    </div>
+                    <button onClick={() => joinPool(city)} className="btn-primary w-full mt-2 !py-2 text-sm">
+                      👥 শেয়ার করে বুক করুন
+                    </button>
+                  </div>
+                );
+              })()}
 
               {/* Breakdown */}
               {isOpen && (

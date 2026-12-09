@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Guard from "@/components/Guard";
 import TripStatus from "@/components/TripStatus";
 import RateBox from "@/components/RateBox";
+import TraceQR from "@/components/TraceQR";
 import { useApp } from "@/app/providers";
 import { db } from "@/lib/store";
 import { getCrop, getLocation, getVehicle } from "@/lib/data";
@@ -15,7 +16,26 @@ function Dashboard() {
   const trips = db
     .find("trips", (t) => t.farmerId === user.id)
     .sort((a, b) => b.createdAt - a.createdAt);
+  const offers = db.find("returnOffers", () => true).slice(-6).reverse();
   void tick;
+
+  function bookReturn(o) {
+    db.add("trips", {
+      farmerId: user.id,
+      cropId: null,
+      isBackhaul: true,
+      originId: o.fromId,
+      destId: o.toId,
+      vehicleId: o.vehicleType,
+      qtyKg: 0,
+      fare: o.fare,
+      multiplier: 1,
+      scheduledDate: new Date().toISOString().slice(0, 10),
+      status: "confirmed",
+      driverId: o.driverId,
+    });
+    db.remove("returnOffers", o.id);
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 fade-in">
@@ -69,6 +89,38 @@ function Dashboard() {
         </div>
       )}
 
+      {/* Backhaul return offers */}
+      {offers.length > 0 && (
+        <div className="mb-8">
+          <div className="flex items-center gap-2 mb-1">
+            <h2 className="font-bold text-green-900">🔄 ফিরতি ট্রিপ অফার</h2>
+            <span className="chip bg-amber-100 text-amber-700 text-[10px]">ছাড়ে পরিবহন</span>
+          </div>
+          <p className="text-xs text-green-700/60 mb-3">শহর থেকে খালি ফেরা গাড়ি — কম খরচে পণ্য আনুন</p>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {offers.map((o) => {
+              const from = getLocation(o.fromId);
+              const to = getLocation(o.toId);
+              const veh = getVehicle(o.vehicleType);
+              return (
+                <div key={o.id} className="card p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="font-semibold text-green-900 text-sm">
+                      {veh?.emoji} {from?.name} → {to?.name}
+                    </div>
+                    <span className="font-bold text-green-800">৳{o.fare.toLocaleString("bn-BD")}</span>
+                  </div>
+                  <div className="text-xs text-green-700/70 mt-1">চালক: {o.driverName} · {veh?.name}</div>
+                  <button onClick={() => bookReturn(o)} className="btn-amber w-full mt-2 !py-2 text-sm">
+                    এই ফিরতি ট্রিপ বুক করুন
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Trips */}
       {trips.length > 0 && (
         <>
@@ -84,7 +136,7 @@ function Dashboard() {
                 <div key={t.id} className="card p-4">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="font-semibold text-green-900">
-                      {crop?.emoji} {crop?.name} · {from?.name} → {to?.name}
+                      {t.isBackhaul ? "🔄 ফিরতি চালান" : `${crop?.emoji} ${crop?.name}`} · {from?.name} → {to?.name}
                     </div>
                     <TripStatus status={t.status} />
                   </div>
@@ -99,6 +151,12 @@ function Dashboard() {
                         <Link href={`/chat/${t.id}`} className="btn-soft !py-2 !px-3 text-sm">💬 বার্তা</Link>
                         <a href={`tel:${driver.phone}`} className="btn-primary !py-2 !px-3 text-sm">📞 কল</a>
                       </div>
+                    </div>
+                  )}
+                  {t.status === "completed" && (
+                    <div className="mt-3 pt-3 border-t border-green-100 flex items-center justify-between flex-wrap gap-2">
+                      <span className="text-sm text-green-700/80">🏷️ ফসলের বিশ্বাস-রেকর্ড তৈরি হয়েছে</span>
+                      <TraceQR trip={t} />
                     </div>
                   )}
                   {t.status === "completed" && driver && !t.ratedByFarmer && (

@@ -55,6 +55,15 @@ function Dashboard() {
   }
   function complete(t) {
     db.update("trips", t.id, { status: "completed" });
+    // Vehicle is now at the destination — offer a discounted return (backhaul)
+    db.add("returnOffers", {
+      driverId: user.id,
+      driverName: user.name,
+      fromId: t.destId,
+      toId: t.originId,
+      vehicleType: vehicle.type,
+      fare: Math.round((t.fare * 0.65) / 10) * 10,
+    });
   }
 
   return (
@@ -103,6 +112,7 @@ function Dashboard() {
                 </div>
                 <div className="text-sm text-green-700/80 mt-1">
                   🛣️ {from?.name} → {to?.name} · {t.distanceKm} কিমি · 📅 {t.scheduledDate}
+                  {t.poolId && <span className="chip bg-green-100 text-green-700 text-[10px] ml-2">👥 শেয়ার বুকিং</span>}
                 </div>
                 <div className="flex items-center justify-between mt-2 flex-wrap gap-2">
                   <span className="text-xs text-green-600/70">
