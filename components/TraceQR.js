@@ -2,7 +2,7 @@
 import { useState } from "react";
 import QRCode from "qrcode";
 import { db } from "@/lib/store";
-import { getCrop, getLocation, getVehicle } from "@/lib/data";
+import { getCrop, getVehicle } from "@/lib/data";
 import { generateStory } from "@/lib/story";
 import { traceUrl } from "@/lib/trace";
 
@@ -15,14 +15,12 @@ export default function TraceQR({ trip }) {
     const batch = db.get("batches", trip.batchId);
     const farmer = db.get("users", trip.farmerId);
     const crop = getCrop(trip.cropId);
-    const origin = getLocation(trip.originId);
-    const dest = getLocation(trip.destId);
     const veh = getVehicle(trip.vehicleId);
 
     const story = generateStory({
       cropId: trip.cropId,
-      originId: trip.originId,
-      destId: trip.destId,
+      originLabel: trip.originLabel,
+      destLabel: trip.destLabel,
       vehicleId: trip.vehicleId,
       farmerName: farmer?.name,
       harvestDate: batch?.harvestDate,
@@ -35,9 +33,8 @@ export default function TraceQR({ trip }) {
       emoji: crop?.emoji,
       qtyKg: trip.qtyKg,
       farmer: farmer?.name,
-      origin: origin?.name,
-      district: origin?.district,
-      dest: dest?.name,
+      origin: trip.originLabel,
+      dest: trip.destLabel,
       vehicle: veh?.name,
       vehicleEmoji: veh?.emoji,
       harvestDate: batch?.harvestDate,

@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Guard from "@/components/Guard";
 import { useApp } from "@/app/providers";
 import { db, uid } from "@/lib/store";
-import { CITIES, VEHICLES, getCrop, getLocation, getVehicle } from "@/lib/data";
+import { DEST_CITIES, VEHICLES, getCrop, getCity, getVehicle } from "@/lib/data";
 import { computeFare, getWeather, simWeather } from "@/lib/pricing";
 
 function marketStats(vehicleType) {
@@ -30,9 +30,9 @@ function BatchDetail({ id }) {
   useEffect(() => {
     if (!batch) return;
     let ok = true;
-    getWeather(batch.originId, date).then((w) => ok && setWeather(w));
+    getWeather({ lat: batch.originLat, lon: batch.originLon }, date).then((w) => ok && setWeather(w));
     return () => { ok = false; };
-  }, [batch?.originId, date]);
+  }, [batch?.originLat, batch?.originLon, date]);
 
   const stats = useMemo(() => marketStats(vehicleId), [vehicleId, tick]);
 
@@ -44,11 +44,13 @@ function BatchDetail({ id }) {
   }
 
   const crop = getCrop(batch.cropId);
-  const origin = getLocation(batch.originId);
-  const dests = CITIES.filter((c) => c.id !== batch.originId);
+  const origin = { lat: batch.originLat, lon: batch.originLon };
+  const originLabel = batch.originLabel;
+  const dests = DEST_CITIES;
 
   function fareFor(cityId, d = date, wFactor = weather?.factor ?? 1, wLabel = weather?.condition) {
-    return computeFare(batch.originId, cityId, vehicleId, batch.qtyKg, {
+    const city = getCity(cityId);
+    return computeFare(origin, { lat: city.lat, lon: city.lon }, vehicleId, batch.qtyKg, {
       weatherFactor: wFactor,
       weatherLabel: wLabel,
       cropId: batch.cropId,
@@ -60,11 +62,12 @@ function BatchDetail({ id }) {
 
   function forecast(cityId) {
     const days = [];
+    const seed = `${batch.originLat},${batch.originLon}`;
     for (let i = 0; i < 7; i++) {
       const dt = new Date();
       dt.setDate(dt.getDate() + i);
       const ds = dt.toISOString().slice(0, 10);
-      const w = simWeather(batch.originId, ds);
+      const w = simWeather(seed, ds);
       const f = fareFor(cityId, ds, w.factor, w.condition);
       days.push({ ds, dt, fare: f.fare, weather: w });
     }
@@ -77,8 +80,11 @@ function BatchDetail({ id }) {
       batchId: batch.id,
       farmerId: user.id,
       cropId: batch.cropId,
-      originId: batch.originId,
+      originLat: batch.originLat,
+      originLon: batch.originLon,
+      originLabel: batch.originLabel,
       destId: city.id,
+      destLabel: city.name,
       vehicleId,
       qtyKg: batch.qtyKg,
       multiplier: f.multiplier,
@@ -104,7 +110,7 @@ function BatchDetail({ id }) {
       "trips",
       (t) =>
         t.status === "requested" &&
-        t.originId === batch.originId &&
+        t.originLabel === batch.originLabel &&
         t.destId === cityId &&
         t.vehicleId === vehicleId &&
         t.scheduledDate === date &&
@@ -147,7 +153,7 @@ function BatchDetail({ id }) {
           <div className="text-4xl">{crop?.emoji}</div>
           <div className="flex-1">
             <h1 className="text-xl font-bold text-green-900">{crop?.name} · {batch.qtyKg} কেজি</h1>
-            <p className="text-sm text-green-700/70">📍 {origin?.name}, {origin?.district} · তোলা হয়েছে {batch.harvestDate}</p>
+            <p className="text-sm text-green-700/70">📍 {originLabel} · তোলা হয়েছে {batch.harvestDate}</p>
           </div>
         </div>
       </div>
@@ -174,7 +180,7 @@ function BatchDetail({ id }) {
         {/* Weather + market banner */}
         <div className="mt-4 grid sm:grid-cols-2 gap-2">
           <div className="rounded-xl bg-green-50 px-4 py-3 text-sm">
-            <div className="text-green-700/70 text-xs">আবহাওয়া ({origin?.name})</div>
+            <div className="text-green-700/70 text-xs">আবহাওয়া ({originLabel})</div>
             <div className="font-semibold text-green-900">
               {weather ? `${weather.condition} · ${weather.temp}°` : "…"}
               {weather && !weather.live && <span className="text-[10px] text-green-600/60"> (সিমুলেটেড)</span>}

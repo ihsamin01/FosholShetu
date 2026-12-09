@@ -39,7 +39,7 @@ function TraceView() {
           <div>
             <div className="text-xs text-green-600">উৎপাদনকারী কৃষক</div>
             <div className="font-bold text-green-900">{data.farmer || "কৃষক"}</div>
-            <div className="text-sm text-green-700/70">📍 {data.origin}, {data.district}</div>
+            <div className="text-sm text-green-700/70">📍 {data.origin}</div>
           </div>
         </div>
       </div>

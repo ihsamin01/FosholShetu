@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Guard from "@/components/Guard";
 import { useApp } from "@/app/providers";
 import { db } from "@/lib/store";
-import { CROPS, VILLAGES } from "@/lib/data";
+import { CROPS } from "@/lib/data";
 
 function NewBatch() {
   const router = useRouter();
@@ -15,11 +15,12 @@ function NewBatch() {
   const [form, setForm] = useState({
     cropId: "tomato",
     qtyKg: "",
-    originId: user.locationId || "chaugachha",
     harvestDate: today,
     note: "",
   });
   const [err, setErr] = useState("");
+
+  const origin = user.location || null;
 
   function submit(e) {
     e.preventDefault();
@@ -29,11 +30,17 @@ function NewBatch() {
       setErr("সঠিক পরিমাণ (কেজি) লিখুন");
       return;
     }
+    if (!origin || origin.lat == null) {
+      setErr("আপনার অবস্থান পাওয়া যায়নি — প্রোফাইল থেকে অবস্থান যোগ করুন");
+      return;
+    }
     const batch = db.add("batches", {
       farmerId: user.id,
       cropId: form.cropId,
       qtyKg: qty,
-      originId: form.originId,
+      originLat: origin.lat,
+      originLon: origin.lon,
+      originLabel: origin.label,
       harvestDate: form.harvestDate,
       note: form.note,
     });
@@ -71,13 +78,10 @@ function NewBatch() {
           </div>
 
           <div>
-            <label className="label">গ্রাম (উৎস)</label>
-            <select className="input" value={form.originId}
-              onChange={(e) => setForm({ ...form, originId: e.target.value })}>
-              {VILLAGES.map((l) => (
-                <option key={l.id} value={l.id}>{l.name}, {l.district}</option>
-              ))}
-            </select>
+            <label className="label">উৎস (আপনার অবস্থান)</label>
+            <div className="input bg-green-50/60 flex items-center">
+              📍 {origin?.label || "অবস্থান পাওয়া যায়নি"}
+            </div>
           </div>
 
           <div>

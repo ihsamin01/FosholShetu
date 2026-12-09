@@ -8,7 +8,7 @@ import TripStatus from "@/components/TripStatus";
 import RateBox from "@/components/RateBox";
 import { useApp } from "@/app/providers";
 import { db } from "@/lib/store";
-import { getCrop, getLocation, getVehicle } from "@/lib/data";
+import { getCrop, getVehicle } from "@/lib/data";
 import { distanceKm, surgeLevel } from "@/lib/pricing";
 
 function Dashboard() {
@@ -29,14 +29,14 @@ function Dashboard() {
     );
   }
 
-  const myLoc = getLocation(vehicle.locationId);
+  const myLoc = vehicle.location || null;
   const veh = getVehicle(vehicle.type);
 
   // Incoming requests matching this vehicle type, nearest first
   const requests = db
     .find("trips", (t) => t.status === "requested" && t.vehicleId === vehicle.type)
     .map((t) => {
-      const o = getLocation(t.originId);
+      const o = t.originLat != null ? { lat: t.originLat, lon: t.originLon } : null;
       return { ...t, dist: myLoc && o ? Math.round(distanceKm(myLoc, o)) : 999 };
     })
     .sort((a, b) => a.dist - b.dist);
@@ -50,7 +50,7 @@ function Dashboard() {
   }
   function confirm(t) {
     db.update("trips", t.id, { status: "confirmed", driverId: user.id });
-    setToast(`${getLocation(t.originId)?.name} → ${getLocation(t.destId)?.name} নিশ্চিত হয়েছে!`);
+    setToast(`${t.originLabel} → ${t.destLabel} নিশ্চিত হয়েছে!`);
     setTimeout(() => setToast(""), 2500);
   }
   function complete(t) {
@@ -59,8 +59,8 @@ function Dashboard() {
     db.add("returnOffers", {
       driverId: user.id,
       driverName: user.name,
-      fromId: t.destId,
-      toId: t.originId,
+      fromLabel: t.destLabel,
+      toLabel: t.originLabel,
       vehicleType: vehicle.type,
       fare: Math.round((t.fare * 0.65) / 10) * 10,
     });
@@ -74,7 +74,7 @@ function Dashboard() {
           <div className="text-4xl">{veh?.emoji}</div>
           <div className="flex-1">
             <div className="font-bold text-green-900">{veh?.name} · {vehicle.plate}</div>
-            <div className="text-sm text-green-700/70">📍 {myLoc?.name}, {myLoc?.district}</div>
+            <div className="text-sm text-green-700/70">📍 {myLoc?.label || "অবস্থান নেই"}</div>
             <div className="mt-1"><Stars value={user.rating} count={user.ratingCount} /></div>
           </div>
           <button onClick={toggleAvailable}
@@ -98,8 +98,6 @@ function Dashboard() {
         <div className="space-y-3 mb-8">
           {requests.map((t) => {
             const crop = getCrop(t.cropId);
-            const from = getLocation(t.originId);
-            const to = getLocation(t.destId);
             const farmer = db.get("users", t.farmerId);
             const surge = surgeLevel(t.multiplier || 1);
             return (
@@ -111,7 +109,7 @@ function Dashboard() {
                   <div className="text-lg font-bold text-green-800">৳{t.fare.toLocaleString("bn-BD")}</div>
                 </div>
                 <div className="text-sm text-green-700/80 mt-1">
-                  🛣️ {from?.name} → {to?.name} · {t.distanceKm} কিমি · 📅 {t.scheduledDate}
+                  🛣️ {t.originLabel} → {t.destLabel} · {t.distanceKm} কিমি · 📅 {t.scheduledDate}
                   {t.poolId && <span className="chip bg-green-100 text-green-700 text-[10px] ml-2">👥 শেয়ার বুকিং</span>}
                 </div>
                 <div className="flex items-center justify-between mt-2 flex-wrap gap-2">
@@ -138,14 +136,12 @@ function Dashboard() {
           <div className="space-y-3">
             {myTrips.map((t) => {
               const crop = getCrop(t.cropId);
-              const from = getLocation(t.originId);
-              const to = getLocation(t.destId);
               const farmer = db.get("users", t.farmerId);
               return (
                 <div key={t.id} className="card p-4">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="font-semibold text-green-900">
-                      {crop?.emoji} {from?.name} → {to?.name}
+                      {crop?.emoji} {t.originLabel} → {t.destLabel}
                     </div>
                     <TripStatus status={t.status} />
                   </div>

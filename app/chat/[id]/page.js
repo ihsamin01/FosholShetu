@@ -5,7 +5,6 @@ import Navbar from "@/components/Navbar";
 import Guard from "@/components/Guard";
 import { useApp } from "@/app/providers";
 import { db } from "@/lib/store";
-import { getLocation } from "@/lib/data";
 
 function Chat({ id }) {
   const router = useRouter();
@@ -43,7 +42,7 @@ function Chat({ id }) {
         <div className="text-center">
           <div className="font-bold text-green-900">{other?.name || "যাত্রা"}</div>
           <div className="text-xs text-green-600">
-            {getLocation(trip.originId)?.name} → {getLocation(trip.destId)?.name}
+            {trip.originLabel} → {trip.destLabel}
           </div>
         </div>
         {other ? <a href={`tel:${other.phone}`} className="btn-primary !py-1.5 !px-3 text-sm">📞</a> : <span />}

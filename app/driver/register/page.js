@@ -5,16 +5,17 @@ import Navbar from "@/components/Navbar";
 import Guard from "@/components/Guard";
 import { useApp } from "@/app/providers";
 import { db } from "@/lib/store";
-import { VEHICLES, LOCATIONS } from "@/lib/data";
+import { VEHICLES } from "@/lib/data";
+import LocationPicker from "@/components/LocationPicker";
 
 function Register() {
   const router = useRouter();
   const { user } = useApp();
   const [form, setForm] = useState({
     type: "truck",
-    locationId: user.locationId || "jashore",
     plate: "",
   });
+  const [location, setLocation] = useState(null);
   const [err, setErr] = useState("");
 
   function submit(e) {
@@ -23,7 +24,18 @@ function Register() {
       setErr("গাড়ির নম্বর লিখুন");
       return;
     }
-    db.add("vehicles", { driverId: user.id, ...form, available: true });
+    const loc = location && location.complete
+      ? {
+          lat: location.lat, lon: location.lon, label: location.label,
+          divisionId: location.divisionId, districtId: location.districtId,
+          upazilaId: location.upazilaId, unionId: location.unionId, village: location.village,
+        }
+      : user.location;
+    if (!loc || loc.lat == null) {
+      setErr("আপনার অবস্থান নির্বাচন করুন");
+      return;
+    }
+    db.add("vehicles", { driverId: user.id, type: form.type, plate: form.plate, location: loc, available: true });
     router.push("/driver");
   }
 
@@ -52,12 +64,10 @@ function Register() {
 
           <div>
             <label className="label">আপনার অবস্থান</label>
-            <select className="input" value={form.locationId}
-              onChange={(e) => setForm({ ...form, locationId: e.target.value })}>
-              {LOCATIONS.map((l) => (
-                <option key={l.id} value={l.id}>{l.name}, {l.district}</option>
-              ))}
-            </select>
+            {user.location?.label && (
+              <p className="text-xs text-green-600/70 mb-1">বর্তমান: 📍 {user.location.label} — বদলাতে নিচে নতুন নির্বাচন করুন</p>
+            )}
+            <LocationPicker onChange={setLocation} />
           </div>
 
           <div>

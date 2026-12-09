@@ -7,7 +7,7 @@ import RateBox from "@/components/RateBox";
 import TraceQR from "@/components/TraceQR";
 import { useApp } from "@/app/providers";
 import { db } from "@/lib/store";
-import { getCrop, getLocation, getVehicle } from "@/lib/data";
+import { getCrop, getVehicle } from "@/lib/data";
 
 function Dashboard() {
   const { user, tick } = useApp();
@@ -24,8 +24,8 @@ function Dashboard() {
       farmerId: user.id,
       cropId: null,
       isBackhaul: true,
-      originId: o.fromId,
-      destId: o.toId,
+      originLabel: o.fromLabel,
+      destLabel: o.toLabel,
       vehicleId: o.vehicleType,
       qtyKg: 0,
       fare: o.fare,
@@ -74,13 +74,12 @@ function Dashboard() {
         <div className="grid sm:grid-cols-2 gap-3 mb-8">
           {batches.map((b) => {
             const crop = getCrop(b.cropId);
-            const loc = getLocation(b.originId);
             return (
               <Link key={b.id} href={`/farmer/batch/${b.id}`} className="card p-4 flex items-center gap-4 hover:border-green-300 transition">
                 <div className="text-3xl">{crop?.emoji}</div>
                 <div className="flex-1">
                   <div className="font-bold text-green-900">{crop?.name} · {b.qtyKg} কেজি</div>
-                  <div className="text-sm text-green-700/70">📍 {loc?.name}, {loc?.district}</div>
+                  <div className="text-sm text-green-700/70">📍 {b.originLabel}</div>
                 </div>
                 <span className="text-green-500">→</span>
               </Link>
@@ -99,14 +98,12 @@ function Dashboard() {
           <p className="text-xs text-green-700/60 mb-3">শহর থেকে খালি ফেরা গাড়ি — কম খরচে পণ্য আনুন</p>
           <div className="grid sm:grid-cols-2 gap-3">
             {offers.map((o) => {
-              const from = getLocation(o.fromId);
-              const to = getLocation(o.toId);
               const veh = getVehicle(o.vehicleType);
               return (
                 <div key={o.id} className="card p-4">
                   <div className="flex items-center justify-between">
                     <div className="font-semibold text-green-900 text-sm">
-                      {veh?.emoji} {from?.name} → {to?.name}
+                      {veh?.emoji} {o.fromLabel} → {o.toLabel}
                     </div>
                     <span className="font-bold text-green-800">৳{o.fare.toLocaleString("bn-BD")}</span>
                   </div>
@@ -128,15 +125,13 @@ function Dashboard() {
           <div className="space-y-3">
             {trips.map((t) => {
               const crop = getCrop(t.cropId);
-              const from = getLocation(t.originId);
-              const to = getLocation(t.destId);
               const veh = getVehicle(t.vehicleId);
               const driver = t.driverId ? db.get("users", t.driverId) : null;
               return (
                 <div key={t.id} className="card p-4">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="font-semibold text-green-900">
-                      {t.isBackhaul ? "🔄 ফিরতি চালান" : `${crop?.emoji} ${crop?.name}`} · {from?.name} → {to?.name}
+                      {t.isBackhaul ? "🔄 ফিরতি চালান" : `${crop?.emoji} ${crop?.name}`} · {t.originLabel} → {t.destLabel}
                     </div>
                     <TripStatus status={t.status} />
                   </div>

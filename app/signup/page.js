@@ -3,7 +3,8 @@ import { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import { LOCATIONS, VILLAGES, VEHICLES } from "@/lib/data";
+import LocationPicker from "@/components/LocationPicker";
+import { VEHICLES } from "@/lib/data";
 import { useApp } from "@/app/providers";
 
 function SignupForm() {
@@ -13,9 +14,10 @@ function SignupForm() {
 
   const [role, setRole] = useState("farmer");
   const [form, setForm] = useState({
-    name: "", phone: "", password: "", locationId: "",
+    name: "", phone: "", password: "",
     nid: "", birthDate: "", vehicleType: "truck", plate: "",
   });
+  const [location, setLocation] = useState(null);
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -27,12 +29,10 @@ function SignupForm() {
     if (user) router.replace(user.role === "driver" ? "/driver" : "/farmer");
   }, [user, router]);
 
-  const locs = role === "farmer" ? VILLAGES : LOCATIONS;
-
   function submit(e) {
     e.preventDefault();
     setErr("");
-    if (!form.name || !form.phone || !form.password || !form.locationId || !form.nid || !form.birthDate) {
+    if (!form.name || !form.phone || !form.password || !form.nid || !form.birthDate) {
       setErr("সব তথ্য পূরণ করুন");
       return;
     }
@@ -44,12 +44,29 @@ function SignupForm() {
       setErr("সঠিক NID নম্বর দিন (১০-১৭ ডিজিট)");
       return;
     }
+    if (!location || !location.complete) {
+      setErr("বিভাগ থেকে গ্রাম পর্যন্ত সম্পূর্ণ অবস্থান নির্বাচন করুন");
+      return;
+    }
     if (role === "driver" && (!form.vehicleType || !form.plate.trim())) {
       setErr("গাড়ির ধরন ও নম্বর দিন");
       return;
     }
     try {
-      signup({ ...form, role });
+      signup({
+        ...form,
+        role,
+        location: {
+          lat: location.lat,
+          lon: location.lon,
+          label: location.label,
+          divisionId: location.divisionId,
+          districtId: location.districtId,
+          upazilaId: location.upazilaId,
+          unionId: location.unionId,
+          village: location.village,
+        },
+      });
       router.push(role === "driver" ? "/driver" : "/farmer");
     } catch (e) {
       setErr(e.message);
@@ -68,7 +85,7 @@ function SignupForm() {
         <div className="grid grid-cols-2 gap-2 p-1 bg-green-50 rounded-xl mb-5">
           <button
             type="button"
-            onClick={() => { setRole("farmer"); setForm((f) => ({ ...f, locationId: "" })); }}
+            onClick={() => setRole("farmer")}
             className={`py-2.5 rounded-lg font-semibold text-sm transition ${
               role === "farmer" ? "bg-green-600 text-white shadow-sm" : "text-green-700"
             }`}
@@ -77,7 +94,7 @@ function SignupForm() {
           </button>
           <button
             type="button"
-            onClick={() => { setRole("driver"); setForm((f) => ({ ...f, locationId: "" })); }}
+            onClick={() => setRole("driver")}
             className={`py-2.5 rounded-lg font-semibold text-sm transition ${
               role === "driver" ? "bg-amber-500 text-white shadow-sm" : "text-green-700"
             }`}
@@ -109,14 +126,8 @@ function SignupForm() {
               value={form.birthDate} onChange={(e) => setForm({ ...form, birthDate: e.target.value })} />
           </div>
           <div>
-            <label className="label">{role === "farmer" ? "আপনার গ্রাম" : "আপনার অবস্থান"}</label>
-            <select className="input" value={form.locationId}
-              onChange={(e) => setForm({ ...form, locationId: e.target.value })}>
-              <option value="">নির্বাচন করুন</option>
-              {locs.map((l) => (
-                <option key={l.id} value={l.id}>{l.name}, {l.district}</option>
-              ))}
-            </select>
+            <label className="label">{role === "farmer" ? "আপনার গ্রামের অবস্থান" : "আপনার অবস্থান"}</label>
+            <LocationPicker onChange={setLocation} />
           </div>
 
           {role === "driver" && (
