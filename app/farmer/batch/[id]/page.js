@@ -186,9 +186,9 @@ function BatchDetail({ id }) {
               {weather && !weather.live && <span className="text-[10px] text-green-600/60"> (সিমুলেটেড)</span>}
             </div>
           </div>
-          <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm">
-            <div className="text-amber-700/70 text-xs">বাজার চাহিদা</div>
-            <div className="font-semibold text-amber-800">
+          <div className="rounded-xl bg-green-100 px-4 py-3 text-sm">
+            <div className="text-green-700/80 text-xs">বাজার চাহিদা</div>
+            <div className="font-semibold text-green-900">
               {stats.activeRequests} অনুরোধ · {stats.availableDrivers} চালক প্রস্তুত
             </div>
           </div>

@@ -78,7 +78,7 @@ export default function ForgotPage() {
             </form>
           ) : step === 2 ? (
             <form onSubmit={step2} className="space-y-4">
-              <div className="rounded-xl bg-amber-50 text-amber-800 text-xs px-3 py-2">
+              <div className="rounded-xl bg-green-50 text-green-800 text-xs px-3 py-2 border border-green-100">
                 🔒 SMS OTP-এর বদলে পরিচয় যাচাই — আপনার NID ও জন্মতারিখ দিয়ে নিশ্চিত করুন।
               </div>
               <div>

@@ -1,5 +1,5 @@
 const MAP = {
-  requested: { label: "⏳ অপেক্ষমাণ", cls: "bg-amber-100 text-amber-700" },
+  requested: { label: "⏳ অপেক্ষমাণ", cls: "bg-green-50 text-green-700 border border-green-200" },
   confirmed: { label: "✅ নিশ্চিত", cls: "bg-green-100 text-green-700" },
   completed: { label: "🏁 সম্পন্ন", cls: "bg-green-600 text-white" },
   cancelled: { label: "✖ বাতিল", cls: "bg-red-100 text-red-600" },

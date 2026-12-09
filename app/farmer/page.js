@@ -93,7 +93,7 @@ function Dashboard() {
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-1">
             <h2 className="font-bold text-green-900">🔄 ফিরতি ট্রিপ অফার</h2>
-            <span className="chip bg-amber-100 text-amber-700 text-[10px]">ছাড়ে পরিবহন</span>
+            <span className="chip bg-green-100 text-green-700 text-[10px]">ছাড়ে পরিবহন</span>
           </div>
           <p className="text-xs text-green-700/60 mb-3">শহর থেকে খালি ফেরা গাড়ি — কম খরচে পণ্য আনুন</p>
           <div className="grid sm:grid-cols-2 gap-3">
@@ -108,7 +108,7 @@ function Dashboard() {
                     <span className="font-bold text-green-800">৳{o.fare.toLocaleString("bn-BD")}</span>
                   </div>
                   <div className="text-xs text-green-700/70 mt-1">চালক: {o.driverName} · {veh?.name}</div>
-                  <button onClick={() => bookReturn(o)} className="btn-amber w-full mt-2 !py-2 text-sm">
+                  <button onClick={() => bookReturn(o)} className="btn-secondary w-full mt-2 !py-2 text-sm">
                     এই ফিরতি ট্রিপ বুক করুন
                   </button>
                 </div>

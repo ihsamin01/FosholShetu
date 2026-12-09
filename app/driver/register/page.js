@@ -52,7 +52,7 @@ function Register() {
               {VEHICLES.map((v) => (
                 <button type="button" key={v.id} onClick={() => setForm({ ...form, type: v.id })}
                   className={`rounded-xl py-3 border text-center transition ${
-                    form.type === v.id ? "border-amber-500 bg-amber-50" : "border-green-100 bg-white"
+                    form.type === v.id ? "border-green-500 bg-green-50" : "border-green-100 bg-white"
                   }`}>
                   <div className="text-2xl">{v.emoji}</div>
                   <div className="text-xs font-semibold text-green-800 mt-1">{v.name}</div>
@@ -78,7 +78,7 @@ function Register() {
 
           {err && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
 
-          <button type="submit" className="btn-amber w-full">নিবন্ধন সম্পন্ন করুন</button>
+          <button type="submit" className="btn-primary w-full">নিবন্ধন সম্পন্ন করুন</button>
         </form>
       </div>
     </div>

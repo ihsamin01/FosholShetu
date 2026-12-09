@@ -96,7 +96,7 @@ function SignupForm() {
             type="button"
             onClick={() => setRole("driver")}
             className={`py-2.5 rounded-lg font-semibold text-sm transition ${
-              role === "driver" ? "bg-amber-500 text-white shadow-sm" : "text-green-700"
+              role === "driver" ? "bg-green-600 text-white shadow-sm" : "text-green-700"
             }`}
           >
             🚚 চালক
@@ -139,7 +139,7 @@ function SignupForm() {
                     <button type="button" key={v.id}
                       onClick={() => setForm({ ...form, vehicleType: v.id })}
                       className={`rounded-xl py-2.5 border text-center transition ${
-                        form.vehicleType === v.id ? "border-amber-500 bg-amber-50" : "border-green-100 bg-white"
+                        form.vehicleType === v.id ? "border-green-500 bg-green-50" : "border-green-100 bg-white"
                       }`}>
                       <div className="text-xl">{v.emoji}</div>
                       <div className="text-[10px] font-semibold text-green-800 mt-0.5">{v.name}</div>
@@ -163,7 +163,7 @@ function SignupForm() {
 
           {err && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
 
-          <button type="submit" className={role === "driver" ? "btn-amber w-full" : "btn-primary w-full"}>
+          <button type="submit" className="btn-primary w-full">
             অ্যাকাউন্ট তৈরি করুন
           </button>
         </form>

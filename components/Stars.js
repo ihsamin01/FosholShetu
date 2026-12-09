@@ -2,7 +2,7 @@ export default function Stars({ value = 0, count, size = "text-sm" }) {
   const v = Math.round(value * 2) / 2;
   return (
     <span className={`inline-flex items-center gap-0.5 ${size}`}>
-      <span className="text-amber-500">
+      <span className="text-green-600">
         {"★".repeat(Math.floor(v))}
         {v % 1 ? "⯨" : ""}
         <span className="text-green-200">{"★".repeat(5 - Math.ceil(v))}</span>

@@ -54,7 +54,7 @@ function TraceView() {
             <div className="text-xs text-green-700/70">{data.origin} · {data.harvestDate}</div>
           </li>
           <li className="pl-5 relative">
-            <span className="absolute -left-[9px] top-1 h-4 w-4 rounded-full bg-amber-500" />
+            <span className="absolute -left-[9px] top-1 h-4 w-4 rounded-full bg-green-400" />
             <div className="text-sm font-semibold text-green-900">{data.vehicleEmoji || "🚚"} পরিবহন</div>
             <div className="text-xs text-green-700/70">{data.vehicle} · যাচাইকৃত চালান</div>
           </li>

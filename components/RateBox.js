@@ -26,7 +26,7 @@ export default function RateBox({ label, targetId, tripId, field }) {
         {[1, 2, 3, 4, 5].map((s) => (
           <button key={s} onMouseEnter={() => setHover(s)} onMouseLeave={() => setHover(0)}
             onClick={() => rate(s)}
-            className={s <= hover ? "text-amber-500" : "text-green-200"}>
+            className={s <= hover ? "text-green-600" : "text-green-200"}>
             ★
           </button>
         ))}

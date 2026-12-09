@@ -24,7 +24,7 @@ function Dashboard() {
         <div className="text-5xl mb-3">🚚</div>
         <h1 className="text-xl font-bold text-green-900 mb-2">গাড়ি নিবন্ধন করুন</h1>
         <p className="text-green-700/70 mb-5">অনুরোধ পেতে আগে আপনার গাড়ির তথ্য দিন।</p>
-        <Link href="/driver/register" className="btn-amber">গাড়ি নিবন্ধন করুন</Link>
+        <Link href="/driver/register" className="btn-primary">গাড়ি নিবন্ধন করুন</Link>
       </div>
     );
   }
@@ -120,7 +120,7 @@ function Dashboard() {
                     {surge.label} · {t.multiplier}x
                   </span>
                 </div>
-                <button onClick={() => confirm(t)} className="btn-amber w-full mt-3 !py-2.5">
+                <button onClick={() => confirm(t)} className="btn-primary w-full mt-3 !py-2.5">
                   ✅ অনুরোধ গ্রহণ করুন
                 </button>
               </div>

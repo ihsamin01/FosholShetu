@@ -14,13 +14,14 @@
   --green-600: #16a34a;
   --green-700: #15803d;
 
-  /* Warm accent for driver side / CTAs that need contrast */
-  --amber-500: #f59e0b;
-  --amber-600: #d97706;
+  /* Deeper green used as the secondary brand tone */
+  --green-800: #166534;
+  --green-900: #14532d;
 
-  --surge-low: #16a34a;
-  --surge-mid: #d97706;
-  --surge-high: #dc2626;
+  /* Surge levels — single green hue, light → dark = low → high demand */
+  --surge-low: #22c55e;
+  --surge-mid: #16a34a;
+  --surge-high: #166534;
 }
 
 @theme inline {
@@ -56,8 +57,8 @@ body {
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition-all active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none bg-green-600 text-white hover:bg-green-700 shadow-sm;
   }
-  .btn-amber {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition-all active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none bg-amber-500 text-white hover:bg-amber-600 shadow-sm;
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition-all active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none bg-white text-green-700 border-2 border-green-600 hover:bg-green-50 shadow-sm;
   }
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition-all active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none bg-white text-green-700 border border-green-200 hover:bg-green-50;
