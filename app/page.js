@@ -47,7 +47,7 @@ export default function Home() {
           <br className="hidden sm:block" /> গতিশীল দাম — এখন হাতের মুঠোয়
         </h1>
         <p className="mt-5 text-lg text-green-800/80 max-w-xl mx-auto">
-          গ্রাম থেকে শহর — ফসল পরিবহনের ভাড়া বদলায় বাস্তব সময়ে, ঠিক Uber-এর মতো।
+          কৃষক পায় ন্যায্য দাম, চালক পায় কাজ — মাঝখানে কোনো দালাল নেই।
         </p>
         <RotatingTagline />
 
