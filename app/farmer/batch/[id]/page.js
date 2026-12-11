@@ -3,6 +3,7 @@ import { use, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Guard from "@/components/Guard";
+import FareBreakdown from "@/components/FareBreakdown";
 import { useApp } from "@/app/providers";
 import { db, uid } from "@/lib/store";
 import { DEST_CITIES, VEHICLES, getCrop, getCity, getVehicle } from "@/lib/data";
@@ -94,6 +95,10 @@ function BatchDetail({ id }) {
       distanceKm: f.distanceKm,
       routeCost: f.breakdown.baseFare + f.breakdown.distanceCost,
       weightCost: f.breakdown.weightSurcharge,
+      // Kept so the driver sees the same calculation the farmer booked with
+      breakdown: f.breakdown,
+      subtotal: f.subtotal,
+      factors: f.factors,
       scheduledDate: date,
       status: "requested",
       driverId: null,
@@ -306,21 +311,7 @@ function BatchDetail({ id }) {
               })()}
 
               {/* Breakdown */}
-              {isOpen && (
-                <div className="mt-3 pt-3 border-t border-green-100 text-sm space-y-1.5 fade-in">
-                  <Row l="বেস ভাড়া" v={`৳${f.breakdown.baseFare.toLocaleString("bn-BD")}`} />
-                  <Row l={`দূরত্ব (${f.distanceKm} কিমি)`} v={`৳${f.breakdown.distanceCost.toLocaleString("bn-BD")}`} />
-                  <Row l="ওজন সারচার্জ" v={`৳${f.breakdown.weightSurcharge.toLocaleString("bn-BD")}`} />
-                  <Row l="সাবটোটাল" v={`৳${f.subtotal.toLocaleString("bn-BD")}`} bold />
-                  <div className="pt-2 mt-1 border-t border-dashed border-green-100">
-                    <Row l={`আবহাওয়া (${f.factors.weather.label})`} v={`${f.factors.weather.factor}x`} />
-                    <Row l={`মৌসুম (${f.factors.season.label})`} v={`${f.factors.season.factor}x`} />
-                    <Row l={`দিন (${f.factors.day.label})`} v={`${f.factors.day.factor}x`} />
-                    <Row l={`চাহিদা (surge, ratio ${f.factors.demand.ratio})`} v={`${f.factors.demand.factor}x`} />
-                  </div>
-                  <Row l="সর্বমোট গুণক" v={`${f.multiplier}x`} bold />
-                </div>
-              )}
+              {isOpen && <FareBreakdown f={f} />}
 
               {/* Forecast */}
               {fc && (
@@ -353,15 +344,6 @@ function BatchDetail({ id }) {
           ✅ {toast}
         </div>
       )}
-    </div>
-  );
-}
-
-function Row({ l, v, bold }) {
-  return (
-    <div className={`flex justify-between ${bold ? "font-bold text-green-900" : "text-green-700/80"}`}>
-      <span>{l}</span>
-      <span>{v}</span>
     </div>
   );
 }
