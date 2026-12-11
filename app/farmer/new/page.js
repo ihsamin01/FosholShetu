@@ -6,11 +6,12 @@ import Guard from "@/components/Guard";
 import { useApp } from "@/app/providers";
 import { db } from "@/lib/store";
 import { CROPS, MAX_LOAD_KG } from "@/lib/data";
+import { localDate } from "@/lib/date";
 
 function NewBatch() {
   const router = useRouter();
   const { user } = useApp();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDate();
 
   const [form, setForm] = useState({
     cropId: "tomato",
