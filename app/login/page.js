@@ -57,8 +57,9 @@ export default function LoginPage() {
           </form>
 
           <div className="mt-5 rounded-xl bg-green-50 p-3 text-xs text-green-700/80">
-            <p className="font-semibold mb-1">ডেমো চালক অ্যাকাউন্ট:</p>
-            <p>মোবাইল: 01710000001 · পাসওয়ার্ড: 1234</p>
+            <p className="font-semibold mb-1">ডেমো অ্যাকাউন্ট (পাসওয়ার্ড: 1234)</p>
+            <p>👨‍🌾 কৃষক: 01710000010</p>
+            <p>🚚 চালক: 01710000001</p>
           </div>
 
           <p className="text-center text-sm text-green-700/70 mt-5">

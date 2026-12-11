@@ -28,6 +28,7 @@ Bangladeshi farmers lose a large share of their crop's value because:
 
 ### 🚚 Dynamic Transport Marketplace (core)
 - **Live dynamic pricing** — fare surges on **weather, demand÷supply, season, and weekday/haat-day** (Uber-style surge, 100% real logic)
+- **Where to sell** — sale value minus truck fare for each city, compared with the local haat _(uses sample market prices, not live rates)_
 - **Multi-city fares** — compare village → nearby cities side by side
 - **Fare transparency** — full breakdown (base + distance + weight × every factor)
 - **📅 7-day forecast** — find the cheapest day to travel
@@ -96,11 +97,12 @@ NEXT_PUBLIC_OPENWEATHER_KEY=your_openweather_api_key
 Without a key, the app uses a realistic deterministic weather simulation (still fully functional).
 
 ### Demo accounts
-Six demo drivers are pre-seeded. Example driver login:
+One demo farmer (with a 2,000 kg tomato batch) and six demo drivers are pre-seeded:
 ```
-Phone: 01710000001   Password: 1234
+Farmer: 01710000010   Password: 1234
+Driver: 01710000001   Password: 1234
 ```
-Sign up fresh as a farmer to try the full flow.
+Data lives in the browser, so use both accounts in the **same browser**: log out of one, then log in to the other.
 
 ---
 
@@ -108,9 +110,9 @@ Sign up fresh as a farmer to try the full flow.
 
 **Fully functional:** dynamic pricing engine, driver matching, booking, 7-day forecast, ratings, pooled booking, backhaul offers, QR trust-record, in-app chat.
 
-**Seeded for demo:** the driver network (no real drivers yet — one device can play both roles).
+**Seeded for demo:** the driver network (no real drivers yet — one device can play both roles) and the crop market prices ([`lib/market.js`](lib/market.js)).
 
-**Planned:** real-time push notifications, in-app VoIP calls, Supabase/live backend, full-scale pooling & backhaul matching.
+**Planned:** live market prices, real-time push notifications, in-app VoIP calls, Supabase/live backend, full-scale pooling & backhaul matching.
 
 ---
 

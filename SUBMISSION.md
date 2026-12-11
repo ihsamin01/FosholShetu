@@ -13,7 +13,7 @@ TechArenaX Vibe Coding Challenge S01 · submit between **9–12 Dec 2026** via t
 | 5 | GitHub repo URL | https://github.com/ihsamin01/FosholShetu |
 | 6 | Final commit URL | _(the commit you submit — copy from GitHub)_ |
 | 7 | Demo video URL | _(record using the script below)_ |
-| 8 | Demo login | Driver — Phone `01710000001`, Password `1234` |
+| 8 | Demo login | Farmer — `01710000010` / `1234` · Driver — `01710000001` / `1234` (same browser) |
 | 9 | AI tools used | Claude (Anthropic) |
 | 10 | Theme & category | Theme 03: Power Everyday Business → Agriculture & Local Supply Chains |
 
@@ -33,8 +33,9 @@ TechArenaX Vibe Coding Challenge S01 · submit between **9–12 Dec 2026** via t
 **1. Problem (20s)** — "বাংলাদেশের কৃষক জানে না কোথায় বেচলে লাভ, পরিবহন খরচ অস্বচ্ছ, middleman নিয়ন্ত্রণ করে।"
 
 **2. Farmer flow (90s)**
-- Sign up as a farmer → add a harvest batch (টমেটো, 500kg).
-- Open the batch → show **live fares** to Jashore / Khulna / Dhaka.
+- Log in as the demo farmer `01710000010 / 1234` → open the ready টমেটো 2,000 kg batch.
+- Show **💰 কোথায় বেচলে হাতে বেশি থাকবে** → best city vs local haat (say the market prices are sample data).
+- Show **live fares** to Jashore / Khulna / Dhaka.
 - Change vehicle → price changes. Tap **ভাড়ার হিসাব** → show weather × season × day × demand breakdown (the innovation).
 - Tap **📅 সেরা দিন** → 7-day forecast, cheapest day highlighted.
 - Point out **👥 শেয়ার বুকিং** (pooling) if another request exists.
