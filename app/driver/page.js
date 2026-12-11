@@ -6,6 +6,7 @@ import Guard from "@/components/Guard";
 import Stars from "@/components/Stars";
 import TripStatus from "@/components/TripStatus";
 import RateBox from "@/components/RateBox";
+import FareBreakdown from "@/components/FareBreakdown";
 import { useApp } from "@/app/providers";
 import { db } from "@/lib/store";
 import { getCrop, getVehicle } from "@/lib/data";
@@ -15,6 +16,7 @@ function Dashboard() {
   const { user, tick } = useApp();
   void tick;
   const [toast, setToast] = useState("");
+  const [expanded, setExpanded] = useState(null);
 
   const vehicle = db.find("vehicles", (v) => v.driverId === user.id)[0];
 
@@ -120,6 +122,15 @@ function Dashboard() {
                     {surge.label} · {t.multiplier}x
                   </span>
                 </div>
+                {/* Requests booked before fare details were saved have none to show */}
+                {t.factors && (
+                  <button onClick={() => setExpanded(expanded === t.id ? null : t.id)}
+                    aria-expanded={expanded === t.id}
+                    className="btn-ghost w-full mt-3 !py-2 text-sm">
+                    {expanded === t.id ? "বিস্তারিত লুকান" : "📊 ভাড়ার হিসাব"}
+                  </button>
+                )}
+                {t.factors && expanded === t.id && <FareBreakdown f={t} pooled={!!t.poolId} />}
                 <button onClick={() => confirm(t)} className="btn-primary w-full mt-3 !py-2.5">
                   ✅ অনুরোধ গ্রহণ করুন
                 </button>
