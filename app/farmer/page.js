@@ -20,6 +20,21 @@ function Dashboard() {
   const offers = db.find("returnOffers", () => true).slice(-6).reverse();
   void tick;
 
+  // Only before a driver accepts. Pooled trips that are still waiting get
+  // their share of the route cost worked out again for the farmers left.
+  function cancelTrip(t) {
+    if (!window.confirm("এই অনুরোধ বাতিল করবেন?")) return;
+    // A driver may have accepted it in another tab meanwhile
+    if (db.get("trips", t.id)?.status !== "requested") return;
+    db.update("trips", t.id, { status: "cancelled" });
+    if (!t.poolId) return;
+    const left = db.find("trips", (x) => x.poolId === t.poolId && x.status === "requested");
+    left.forEach((x) => {
+      const fare = Math.round(((x.routeCost / left.length + (x.weightCost || 0)) * (x.multiplier || 1)) / 10) * 10;
+      db.update("trips", x.id, { fare, poolId: left.length > 1 ? t.poolId : null });
+    });
+  }
+
   function bookReturn(o) {
     db.add("trips", {
       farmerId: user.id,
@@ -140,6 +155,11 @@ function Dashboard() {
                     <span>{veh?.emoji} {veh?.name} · 📅 {t.scheduledDate}</span>
                     <span className="font-bold text-green-800">৳{t.fare.toLocaleString("bn-BD")}</span>
                   </div>
+                  {t.status === "requested" && (
+                    <button onClick={() => cancelTrip(t)} className="btn-ghost w-full mt-3 !py-2 text-sm !text-red-600 !border-red-200 hover:!bg-red-50">
+                      ✖ অনুরোধ বাতিল করুন
+                    </button>
+                  )}
                   {driver && (
                     <div className="mt-3 pt-3 border-t border-green-100 flex items-center justify-between flex-wrap gap-2">
                       <span className="text-sm text-green-800">🚚 চালক: <b>{driver.name}</b></span>
