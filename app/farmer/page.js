@@ -148,7 +148,8 @@ function Dashboard() {
                       </div>
                     </div>
                   )}
-                  {t.status === "completed" && (
+                  {/* Return trips carry no harvest batch, so there is no origin to trace */}
+                  {t.status === "completed" && !t.isBackhaul && (
                     <div className="mt-3 pt-3 border-t border-green-100 flex items-center justify-between flex-wrap gap-2">
                       <span className="text-sm text-green-700/80">🏷️ ফসলের বিশ্বাস-রেকর্ড তৈরি হয়েছে</span>
                       <TraceQR trip={t} />

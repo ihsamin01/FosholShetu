@@ -7,6 +7,9 @@ import { useApp } from "@/app/providers";
 import { db, uid } from "@/lib/store";
 import { DEST_CITIES, VEHICLES, getCrop, getCity, getVehicle } from "@/lib/data";
 import { computeFare, getWeather, simWeather } from "@/lib/pricing";
+import { cityPrice, localPrice, netReturn } from "@/lib/market";
+
+const taka = (n) => `${n < 0 ? "−" : ""}৳${Math.abs(n).toLocaleString("bn-BD")}`;
 
 function marketStats(vehicleType) {
   const availableDrivers = db.find("vehicles", (v) => v.available && v.type === vehicleType).length;
@@ -46,7 +49,7 @@ function BatchDetail({ id }) {
   const crop = getCrop(batch.cropId);
   const origin = { lat: batch.originLat, lon: batch.originLon };
   const originLabel = batch.originLabel;
-  const dests = DEST_CITIES;
+  const tooHeavy = batch.qtyKg > getVehicle(vehicleId).capacityKg;
 
   function fareFor(cityId, d = date, wFactor = weather?.factor ?? 1, wLabel = weather?.condition) {
     const city = getCity(cityId);
@@ -105,8 +108,9 @@ function BatchDetail({ id }) {
   }
 
   // Other open requests on the same route+date that can be pooled with.
+  // Empty when the combined load would not fit in one vehicle.
   function poolable(cityId) {
-    return db.find(
+    const mates = db.find(
       "trips",
       (t) =>
         t.status === "requested" &&
@@ -116,6 +120,8 @@ function BatchDetail({ id }) {
         t.scheduledDate === date &&
         t.farmerId !== user.id
     );
+    const load = mates.reduce((sum, t) => sum + t.qtyKg, batch.qtyKg);
+    return load <= getVehicle(vehicleId).capacityKg ? mates : [];
   }
 
   function joinPool(city) {
@@ -141,6 +147,17 @@ function BatchDetail({ id }) {
     setTimeout(() => router.push("/farmer"), 1600);
   }
 
+  // Where does the farmer keep the most money? Best city first.
+  const local = localPrice(batch.cropId);
+  const localNet = netReturn(local, batch.qtyKg);
+  const options = DEST_CITIES.map((city) => {
+    const f = fareFor(city.id);
+    const price = cityPrice(batch.cropId, city.id);
+    return { city, f, price, net: netReturn(price, batch.qtyKg, f.fare) };
+  }).sort((a, b) => b.net - a.net);
+  const best = options[0];
+  const cityWins = best.net > localNet;
+
   const dayName = (dt) => ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"][dt.getDay()];
 
   return (
@@ -164,11 +181,13 @@ function BatchDetail({ id }) {
         <div className="grid grid-cols-3 gap-2 mb-4">
           {VEHICLES.map((v) => (
             <button key={v.id} onClick={() => setVehicleId(v.id)}
-              className={`rounded-xl py-3 border text-center transition ${
+              disabled={batch.qtyKg > v.capacityKg}
+              className={`rounded-xl py-3 border text-center transition disabled:opacity-40 disabled:cursor-not-allowed ${
                 vehicleId === v.id ? "border-green-500 bg-green-50" : "border-green-100 bg-white"
               }`}>
               <div className="text-2xl">{v.emoji}</div>
               <div className="text-xs font-semibold text-green-800 mt-1">{v.name}</div>
+              <div className="text-[10px] text-green-700/70">সর্বোচ্চ {v.capacityKg.toLocaleString("bn-BD")} কেজি</div>
             </button>
           ))}
         </div>
@@ -195,11 +214,33 @@ function BatchDetail({ id }) {
         </div>
       </div>
 
+      {tooHeavy && (
+        <p className="mb-5 text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">
+          এই চালান কোনো একটি গাড়িতে ধরবে না — ভাগ করে আলাদা চালান যোগ করুন।
+        </p>
+      )}
+
+      {/* Best place to sell */}
+      <div className="card p-5 mb-5 !bg-green-50 !border-green-200">
+        <div className="text-sm text-green-700">💰 কোথায় বেচলে হাতে বেশি থাকবে?</div>
+        <div className="flex items-end justify-between gap-3 mt-1">
+          <div className="text-lg font-bold text-green-900">{cityWins ? best.city.name : "স্থানীয় হাট"}</div>
+          <div className="text-2xl font-bold text-green-800">{taka(cityWins ? best.net : localNet)}</div>
+        </div>
+        <p className="text-sm text-green-800/80 mt-1">
+          {cityWins
+            ? `স্থানীয় হাটের (${taka(localNet)}) চেয়ে ${taka(best.net - localNet)} বেশি`
+            : "নির্বাচিত গাড়ির ভাড়া দিয়ে শহরে নিলে কম থাকবে"}
+        </p>
+        <p className="text-xs text-green-700/70 mt-2">
+          বিক্রির টাকা থেকে গাড়ি ভাড়া বাদ দিয়ে; চাষের খরচ ধরা হয়নি। বাজার দর নমুনা, লাইভ নয়।
+        </p>
+      </div>
+
       {/* Fare cards */}
-      <h2 className="font-bold text-green-900 mb-3">কোথায় নিলে ভাড়া কত?</h2>
+      <h2 className="font-bold text-green-900 mb-3">কোন শহরে ভাড়া ও লাভ কত?</h2>
       <div className="space-y-3">
-        {dests.map((city) => {
-          const f = fareFor(city.id);
+        {options.map(({ city, f, price, net }) => {
           const isOpen = expanded === city.id;
           const fc = forecastCity === city.id ? forecast(city.id) : null;
           return (
@@ -217,6 +258,13 @@ function BatchDetail({ id }) {
                 </div>
               </div>
 
+              <div className="flex items-center justify-between gap-3 mt-2 text-sm">
+                <span className="text-green-700/70">নমুনা দর {taka(price)}/কেজি</span>
+                <span className="text-green-800">
+                  হাতে থাকবে <b className={net < 0 ? "text-red-600" : "text-green-900"}>{taka(net)}</b>
+                </span>
+              </div>
+
               <div className="flex gap-2 mt-3 text-sm">
                 <button onClick={() => setExpanded(isOpen ? null : city.id)}
                   className="btn-ghost !py-2 !px-3 flex-1">
@@ -226,7 +274,7 @@ function BatchDetail({ id }) {
                   className="btn-ghost !py-2 !px-3 flex-1">
                   📅 সেরা দিন
                 </button>
-                <button onClick={() => requestTransport(city)}
+                <button onClick={() => requestTransport(city)} disabled={tooHeavy}
                   className="btn-primary !py-2 !px-3 flex-1">অনুরোধ</button>
               </div>
 

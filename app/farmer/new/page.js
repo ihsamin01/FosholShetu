@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Guard from "@/components/Guard";
 import { useApp } from "@/app/providers";
 import { db } from "@/lib/store";
-import { CROPS } from "@/lib/data";
+import { CROPS, MAX_LOAD_KG } from "@/lib/data";
 
 function NewBatch() {
   const router = useRouter();
@@ -28,6 +28,10 @@ function NewBatch() {
     const qty = parseInt(form.qtyKg, 10);
     if (!qty || qty <= 0) {
       setErr("সঠিক পরিমাণ (কেজি) লিখুন");
+      return;
+    }
+    if (qty > MAX_LOAD_KG) {
+      setErr(`এক চালানে সর্বোচ্চ ${MAX_LOAD_KG.toLocaleString("bn-BD")} কেজি — বেশি হলে ভাগ করে যোগ করুন`);
       return;
     }
     if (!origin || origin.lat == null) {
