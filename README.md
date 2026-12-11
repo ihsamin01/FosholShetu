@@ -97,7 +97,7 @@ NEXT_PUBLIC_OPENWEATHER_KEY=your_openweather_api_key
 Without a key, the app uses a realistic deterministic weather simulation (still fully functional).
 
 ### Demo accounts
-One demo farmer (with a 2,000 kg tomato batch) and six demo drivers are pre-seeded:
+One demo farmer (with a 2,000 kg tomato batch) and eight demo drivers (at least one for every vehicle type) are pre-seeded:
 ```
 Farmer: 01710000010   Password: 1234
 Driver: 01710000001   Password: 1234
