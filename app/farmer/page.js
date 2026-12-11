@@ -8,6 +8,7 @@ import TraceQR from "@/components/TraceQR";
 import { useApp } from "@/app/providers";
 import { db } from "@/lib/store";
 import { getCrop, getVehicle } from "@/lib/data";
+import { localDate } from "@/lib/date";
 
 function Dashboard() {
   const { user, tick } = useApp();
@@ -30,7 +31,7 @@ function Dashboard() {
       qtyKg: 0,
       fare: o.fare,
       multiplier: 1,
-      scheduledDate: new Date().toISOString().slice(0, 10),
+      scheduledDate: localDate(),
       status: "confirmed",
       driverId: o.driverId,
     });

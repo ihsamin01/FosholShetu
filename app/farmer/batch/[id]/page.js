@@ -9,6 +9,7 @@ import { db, uid } from "@/lib/store";
 import { DEST_CITIES, VEHICLES, getCrop, getCity, getVehicle } from "@/lib/data";
 import { computeFare, getWeather, simWeather } from "@/lib/pricing";
 import { cityPrice, localPrice, netReturn } from "@/lib/market";
+import { localDate } from "@/lib/date";
 
 const taka = (n) => `${n < 0 ? "−" : ""}৳${Math.abs(n).toLocaleString("bn-BD")}`;
 
@@ -21,7 +22,7 @@ function marketStats(vehicleType) {
 function BatchDetail({ id }) {
   const router = useRouter();
   const { user, tick } = useApp();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDate();
 
   const batch = db.get("batches", id);
   const [vehicleId, setVehicleId] = useState("truck");
@@ -70,7 +71,7 @@ function BatchDetail({ id }) {
     for (let i = 0; i < 7; i++) {
       const dt = new Date();
       dt.setDate(dt.getDate() + i);
-      const ds = dt.toISOString().slice(0, 10);
+      const ds = localDate(dt);
       const w = simWeather(seed, ds);
       const f = fareFor(cityId, ds, w.factor, w.condition);
       days.push({ ds, dt, fare: f.fare, weather: w });
