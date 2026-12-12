@@ -32,6 +32,14 @@ alter table public.trips         replica identity full;
 alter table public.return_offers replica identity full;
 alter table public.messages      replica identity full;
 
+-- ── Grants ──
+-- New Supabase projects do NOT auto-grant table privileges to the anon /
+-- authenticated roles, so RLS policies alone are not enough. Grant them here.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to anon, authenticated;
+
 -- ── Row Level Security ──
 -- This is a public demo with no Supabase Auth; the anon (public) key is
 -- allowed to read and write every table. Tighten these policies before a
