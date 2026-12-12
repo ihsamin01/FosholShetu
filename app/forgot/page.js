@@ -16,31 +16,31 @@ export default function ForgotPage() {
   const [err, setErr] = useState("");
   const [ok, setOk] = useState(false);
 
-  function step1(e) {
+  async function step1(e) {
     e.preventDefault();
     setErr("");
-    const u = findByPhone(phone);
+    const u = await findByPhone(phone);
     if (!u) return setErr("এই নম্বরে কোনো অ্যাকাউন্ট নেই");
     if (!u.nid || !u.birthDate)
       return setErr("এই অ্যাকাউন্টে পুনরুদ্ধারের তথ্য নেই — সাপোর্টে যোগাযোগ করুন");
     setStep(2);
   }
 
-  function step2(e) {
+  async function step2(e) {
     e.preventDefault();
     setErr("");
-    const res = verifyRecovery(phone, nidLast4, birthDate);
+    const res = await verifyRecovery(phone, nidLast4, birthDate);
     if (!res.ok) return setErr(res.error);
     setUserId(res.userId);
     setStep(3);
   }
 
-  function step3(e) {
+  async function step3(e) {
     e.preventDefault();
     setErr("");
     if (pw.a.length < 4) return setErr("পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে");
     if (pw.a !== pw.b) return setErr("দুটি পাসওয়ার্ড মিলছে না");
-    setPassword(userId, pw.a);
+    await setPassword(userId, pw.a);
     setOk(true);
     setTimeout(() => router.push("/login"), 1600);
   }

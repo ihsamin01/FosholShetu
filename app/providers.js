@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from "rea
 import {
   currentUser,
   subscribe,
-  seedDemo,
+  initData,
   login as doLogin,
   signup as doSignup,
   logout as doLogout,
@@ -19,13 +19,15 @@ export function AppProvider({ children }) {
   const refresh = useCallback(() => setTick((t) => t + 1), []);
 
   useEffect(() => {
-    seedDemo();
-    setUser(currentUser());
-    setReady(true);
     const unsub = subscribe(() => {
       setUser(currentUser());
       setTick((t) => t + 1);
     });
+    (async () => {
+      await initData();
+      setUser(currentUser());
+      setReady(true);
+    })();
     return unsub;
   }, []);
 

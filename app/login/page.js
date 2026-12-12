@@ -15,14 +15,19 @@ export default function LoginPage() {
     if (user) router.replace(user.role === "driver" ? "/driver" : "/farmer");
   }, [user, router]);
 
-  function submit(e) {
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e) {
     e.preventDefault();
     setErr("");
+    setBusy(true);
     try {
-      const u = login(form);
+      const u = await login(form);
       router.push(u.role === "driver" ? "/driver" : "/farmer");
     } catch (e) {
       setErr(e.message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -53,7 +58,7 @@ export default function LoginPage() {
 
             {err && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
 
-            <button type="submit" className="btn-primary w-full">লগইন</button>
+            <button type="submit" disabled={busy} className="btn-primary w-full">{busy ? "লগইন হচ্ছে…" : "লগইন"}</button>
           </form>
 
           <div className="mt-5 rounded-xl bg-green-50 p-3 text-xs text-green-700/80">

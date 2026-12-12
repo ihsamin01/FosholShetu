@@ -72,7 +72,7 @@ See [`lib/pricing.js`](lib/pricing.js).
 - **Hind Siliguri** (Bangla web font)
 - **qrcode** for trust-record generation
 - **OpenWeather API** (optional, with deterministic fallback)
-- Client-side **localStorage** data layer (swappable for Supabase)
+- **Supabase** (Postgres + Realtime) backend — shared, cross-device, live; falls back to **localStorage** when unconfigured
 
 ---
 
@@ -89,8 +89,20 @@ Production build:
 npm run build && npm start
 ```
 
+### Connect the Supabase backend (shared, realtime, cross-device)
+1. Create a free project at **https://supabase.com**.
+2. Open **SQL Editor → New query**, paste [`supabase/schema.sql`](supabase/schema.sql), and **Run**.
+3. From **Project Settings**: copy the **Project URL** (Data API) and the **anon / public** API key.
+4. Put them in `.env.local` (and in Vercel → Project → Settings → Environment Variables):
+```
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+```
+5. Restart `npm run dev`. Demo data seeds itself on first load.
+
+With these set, accounts, trips, drivers and chats are stored in Supabase and update **live across devices** — a driver registering in one place appears for a farmer searching that route in real time. Leave the two vars blank to run on single-device localStorage.
+
 ### Optional: live weather
-Create `.env.local`:
 ```
 NEXT_PUBLIC_OPENWEATHER_KEY=your_openweather_api_key
 ```

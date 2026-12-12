@@ -19,6 +19,7 @@ function SignupForm() {
   });
   const [location, setLocation] = useState(null);
   const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const r = params.get("role");
@@ -29,7 +30,7 @@ function SignupForm() {
     if (user) router.replace(user.role === "driver" ? "/driver" : "/farmer");
   }, [user, router]);
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     setErr("");
     if (!form.name || !form.phone || !form.password || !form.nid || !form.birthDate) {
@@ -52,8 +53,9 @@ function SignupForm() {
       setErr("গাড়ির ধরন ও নম্বর দিন");
       return;
     }
+    setBusy(true);
     try {
-      signup({
+      await signup({
         ...form,
         role,
         location: {
@@ -70,6 +72,8 @@ function SignupForm() {
       router.push(role === "driver" ? "/driver" : "/farmer");
     } catch (e) {
       setErr(e.message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -163,8 +167,8 @@ function SignupForm() {
 
           {err && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
 
-          <button type="submit" className="btn-primary w-full">
-            অ্যাকাউন্ট তৈরি করুন
+          <button type="submit" disabled={busy} className="btn-primary w-full">
+            {busy ? "তৈরি হচ্ছে…" : "অ্যাকাউন্ট তৈরি করুন"}
           </button>
         </form>
 
