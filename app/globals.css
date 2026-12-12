@@ -106,7 +106,7 @@ body {
 
 /* One line at a time, travelling right → left across the strip */
 .travel {
-  animation: travel 10s linear;
+  animation: travel 10s linear forwards;
   will-change: transform;
 }
 @keyframes travel {
