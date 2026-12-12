@@ -16,8 +16,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="bn" className={`${hind.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-field">
+    <html lang="bn" className={`${hind.variable} h-full antialiased`} suppressHydrationWarning>
+      <body className="min-h-full flex flex-col bg-field" suppressHydrationWarning>
         <AppProvider>{children}</AppProvider>
       </body>
     </html>

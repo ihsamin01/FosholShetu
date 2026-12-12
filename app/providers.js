@@ -19,16 +19,27 @@ export function AppProvider({ children }) {
   const refresh = useCallback(() => setTick((t) => t + 1), []);
 
   useEffect(() => {
+    let cancelled = false;
     const unsub = subscribe(() => {
       setUser(currentUser());
       setTick((t) => t + 1);
     });
-    (async () => {
-      await initData();
+    const finish = () => {
+      if (cancelled) return;
       setUser(currentUser());
       setReady(true);
-    })();
-    return unsub;
+    };
+    // Never let a backend hiccup block the UI: show it ready after 4s regardless.
+    const safety = setTimeout(finish, 4000);
+    Promise.resolve()
+      .then(() => initData())
+      .catch((e) => console.error("initData failed:", e))
+      .finally(finish);
+    return () => {
+      cancelled = true;
+      clearTimeout(safety);
+      unsub();
+    };
   }, []);
 
   const value = {
