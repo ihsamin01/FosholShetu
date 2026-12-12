@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Logo from "@/components/Logo";
@@ -14,17 +13,17 @@ const TAGLINES = [
 ];
 
 function RotatingTagline() {
-  const [i, setI] = useState(0);
+  // All lines joined with a danda (।) into one stream; one half is rendered
+  // twice so translateX(-50%) loops seamlessly with no gap between lines.
+  const sep = "  ।  ";
+  const half = TAGLINES.join(sep) + sep;
   return (
     <div className="mt-6 max-w-2xl mx-auto">
-      <div className="relative overflow-hidden rounded-full bg-green-100 h-11">
-        <span
-          key={i}
-          onAnimationEnd={() => setI((x) => (x + 1) % TAGLINES.length)}
-          className="travel absolute inset-0 flex items-center justify-center px-4 whitespace-nowrap text-sm sm:text-base font-semibold text-green-800"
-        >
-          {TAGLINES[i]}
-        </span>
+      <div className="marquee rounded-full bg-green-100 py-2.5">
+        <div className="marquee-track text-sm sm:text-base font-semibold text-green-800">
+          <span>{half}</span>
+          <span>{half}</span>
+        </div>
       </div>
     </div>
   );
