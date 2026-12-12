@@ -1,5 +1,4 @@
 "use client";
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Logo from "@/components/Logo";
@@ -14,17 +13,19 @@ const TAGLINES = [
 ];
 
 function RotatingTagline() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setI((x) => (x + 1) % TAGLINES.length), 2800);
-    return () => clearInterval(id);
-  }, []);
+  // Doubled so the track can loop seamlessly (translateX -50% = one full set).
+  const loop = [...TAGLINES, ...TAGLINES];
   return (
-    <div className="mt-6 flex justify-center" aria-live="polite">
-      <div className="rounded-full bg-green-100 px-5 py-2.5 min-h-[2.75rem] flex items-center justify-center overflow-hidden">
-        <span key={i} className="slide-in text-sm sm:text-base font-semibold text-green-800 text-center">
-          {TAGLINES[i]}
-        </span>
+    <div className="mt-6 max-w-2xl mx-auto">
+      <div className="marquee rounded-full bg-green-100 py-2.5">
+        <div className="marquee-track">
+          {loop.map((t, i) => (
+            <span key={i} className="flex items-center text-sm sm:text-base font-semibold text-green-800">
+              <span className="px-6">{t}</span>
+              <span className="text-green-400" aria-hidden="true">•</span>
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
